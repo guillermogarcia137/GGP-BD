@@ -13,7 +13,7 @@ import { downloadLibrary } from './exportLibrary'
 const navIcons={inicio:House,explorar:Compass,biblioteca:BookOpen,favoritos:Heart,actividad:Activity}
 const plural:Record<Kind,string>={libro:'Libros',comic:'Cómics',manga:'Manga',anime:'Anime',serie:'Series',pelicula:'Películas',videojuego:'Videojuegos',musica:'Música',carta:'Cartas',lego:'LEGO'}
 const homeKinds=Object.keys(kinds) as Kind[]
-const themes={indigo:'Índigo',navy:'Azul noche',graphite:'Grafito',light:'Claro',oled:'OLED',violet:'Violeta',ocean:'Océano',forest:'Bosque',burgundy:'Burdeos',amber:'Ámbar',slate:'Pizarra',sand:'Arena',ice:'Hielo',lavender:'Lavanda',system:'Sistema'} as const
+const themes={indigo:'Índigo',navy:'Azul noche',graphite:'Grafito',light:'Claro',oled:'OLED',violet:'Violeta',ocean:'Océano',forest:'Bosque',burgundy:'Burdeos',amber:'Ámbar',slate:'Pizarra',sand:'Arena',ice:'Hielo',lavender:'Lavanda',midnight:'Medianoche',mocha:'Moca',nord:'Nórdico',rose:'Rosa',paper:'Papel',mint:'Menta',system:'Sistema'} as const
 type Theme=keyof typeof themes
 function initialTheme():Theme{try{const t=localStorage.getItem('ggp-bd-theme');return t&&Object.hasOwn(themes,t)?t as Theme:'indigo'}catch{return 'indigo'}}
 type Density='compact'|'normal'|'large'
@@ -53,7 +53,6 @@ export default function App({user}:{user:User|null}){
         <div className="mast-actions">
           <div className="theme-control"><button className="iconbtn theme-trigger" aria-label="Elegir tema" aria-expanded={themeOpen} onClick={()=>setThemeOpen(v=>!v)}><Settings2 size={19}/></button>{themeOpen&&<div className="theme-menu"><div className="appearance-head"><strong>Apariencia</strong><button className="iconbtn" aria-label="Cerrar apariencia" onClick={()=>setThemeOpen(false)}><X size={17}/></button></div><div className="theme-grid">{(Object.keys(themes) as Theme[]).map(t=><button key={t} className="theme-option" aria-pressed={theme===t} onClick={()=>setTheme(t)}><i className={'swatch '+t}/><span>{themes[t]}</span>{theme===t&&<b aria-hidden="true">✓</b>}</button>)}</div><div className="appearance-settings"><label>Tamaño de portadas<select value={density} onChange={e=>setDensity(e.target.value as Density)}><option value="compact">Pequeño</option><option value="normal">Mediano</option><option value="large">Grande</option></select></label><label>Imagen<select value={coverFit} onChange={e=>setCoverFit(e.target.value as CoverFit)}><option value="contain">Completa</option><option value="cover">Rellenar</option></select></label><label>Vista<select value={list?'list':'grid'} onChange={e=>setList(e.target.value==='list')}><option value="grid">Cuadrícula</option><option value="list">Lista</option></select></label></div></div>}</div>
           {approved&&user?.app_metadata?.ggp_admin===true&&<button className="iconbtn" aria-label="Administración" title="Administración" onClick={()=>setDialog({type:'admin'})}><ShieldCheck size={19}/></button>}
-          {user&&<button className="iconbtn" aria-label="Cambiar contraseña" title="Cambiar contraseña" onClick={()=>setDialog({type:'password'})}><KeyRound size={17}/></button>}
           {user&&<button className="iconbtn" aria-label="Cerrar sesión" onClick={async()=>{const {error}=await db.auth.signOut({scope:'local'});if(error)setAccountError(message(error))}}><LogOut size={18}/></button>}
           <button className="top-action" onClick={user?add:()=>setDialog({type:'account'})}>{user?<Plus size={16}/>:<LogIn size={16}/>}<span>{user?'Añadir':'Acceder'}</span></button>
           <button className="iconbtn menubtn" aria-label={menu?'Cerrar navegación':'Abrir navegación'} aria-expanded={menu} onClick={()=>setMenu(v=>!v)}>{menu?<X size={21}/>:<Menu size={21}/>}</button>
@@ -83,7 +82,13 @@ export default function App({user}:{user:User|null}){
       <button className="textbtn" onClick={()=>navigate(page)}>Limpiar filtros</button></div>}
       {filtered.length?<Tiles cards={filtered} onOpen={onOpen} list={list}/>:<div className="empty"><div className="empty-icon"><Search/></div><h2>{activeFilters?'No hay coincidencias':page==='favoritos'?'Aún no tienes favoritos':'Sin obras en esta vista'}</h2>{activeFilters?<button className="secondary" onClick={()=>navigate(page)}>Limpiar filtros</button>:<a className="secondary" href={href('explorar')}>Explorar catálogo</a>}</div>}
       {page==='biblioteca'&&<button className="secondary add-manual" onClick={add}><Plus size={16}/>Añadir obra manual</button>}</section>}</>}
-      <footer><span>GGP BD</span><div>{approved&&last&&<span>Sincronizado · {last.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</span>}<a href="https://github.com/guillermogarcia137/GGP-BD/blob/main/docs/creditos.md" target="_blank" rel="noreferrer">Créditos <ArrowUpRight size={13}/></a></div></footer>
+      <footer className="site-footer"><div className="footer-brand"><strong>GGP BD</strong>{approved&&last&&<small>Sincronizado · {last.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</small>}</div><div className="footer-links" aria-label="Enlaces y cuenta">
+        {user&&<button onClick={()=>setDialog({type:'password'})}><KeyRound size={14}/>Cambiar contraseña</button>}
+        <a href="https://app.notion.com/p/42995e370a7981fc8a5ac63846360fa9" target="_blank" rel="noreferrer">Documentación <ArrowUpRight size={13}/></a>
+        <a href="https://guillermogarcia137.github.io/" target="_blank" rel="noreferrer">Mi web <ArrowUpRight size={13}/></a>
+        <a href="https://github.com/guillermogarcia137/GGP-BD" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={13}/></a>
+        <a href="https://github.com/guillermogarcia137/GGP-BD/blob/main/docs/creditos.md" target="_blank" rel="noreferrer">Créditos</a>
+      </div></footer>
     </main></div>
     {dialog?.type==='account'&&<Account close={close}/>}
     {dialog?.type==='password'&&user&&<SetPassword close={close}/>}
