@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
-import { Activity, ArrowUpRight, BookOpen, Bookmark, ChevronRight, CloudCheck, Compass, Grid2X2, Heart, House, Layers, List, LoaderCircle, LogIn, LogOut, Menu, Plus, RefreshCw, Search, SlidersHorizontal, Settings2, ShieldCheck, X } from 'lucide-react'
+import { Activity, ArrowUpRight, BookOpen, Bookmark, ChevronRight, CloudCheck, Compass, Grid2X2, Heart, House, Layers, List, LoaderCircle, LogIn, LogOut, Menu, Plus, RefreshCw, Search, SlidersHorizontal, Settings2, ShieldCheck, KeyRound, X } from 'lucide-react'
 import { db, editorial } from './client'
 import { filterCards, formats, kinds, libraryCards, states, type Card, type Filters, type Kind } from './model'
 import { href, navigate, sections, useRoute, type Section } from './navigation'
-import { Account } from './Account'
+import { Account, SetPassword } from './Account'
 import { AdminPanel } from './AdminPanel'
 import { RecordDialog } from './RecordDialog'
 import { KindIcon, Problem, Tiles, message } from './ui'
@@ -16,7 +16,7 @@ const homeKinds=Object.keys(kinds) as Kind[]
 const themes={indigo:'Índigo',navy:'Azul noche',graphite:'Grafito',light:'Claro'} as const
 type Theme=keyof typeof themes
 function initialTheme():Theme{try{const t=localStorage.getItem('ggp-bd-theme');return t&&Object.hasOwn(themes,t)?t as Theme:'indigo'}catch{return 'indigo'}}
-type Dialog={type:'record';card?:Card}|{type:'account'}|{type:'admin'}|null
+type Dialog={type:'record';card?:Card}|{type:'account'}|{type:'admin'}|{type:'password'}|null
 
 export default function App({user}:{user:User|null}){
   const {page,filters}=useRoute(),{data,status,error,syncing,last,refresh}=useLibrary(user?.id)
@@ -48,6 +48,7 @@ export default function App({user}:{user:User|null}){
         <div className="mast-actions">
           <div className="theme-control"><button className="iconbtn theme-trigger" aria-label="Elegir tema" aria-expanded={themeOpen} onClick={()=>setThemeOpen(v=>!v)}><Settings2 size={19}/></button>{themeOpen&&<div className="theme-menu"><strong>Apariencia</strong>{(Object.keys(themes) as Theme[]).map(t=><button key={t} aria-pressed={theme===t} onClick={()=>{setTheme(t);setThemeOpen(false)}}><i className={'swatch '+t}/>{themes[t]}<span>{theme===t?'✓':''}</span></button>)}</div>}</div>
           {approved&&user?.app_metadata?.ggp_admin===true&&<button className="iconbtn" aria-label="Administración" title="Administración" onClick={()=>setDialog({type:'admin'})}><ShieldCheck size={19}/></button>}
+          {user&&<button className="iconbtn" aria-label="Cambiar contraseña" title="Cambiar contraseña" onClick={()=>setDialog({type:'password'})}><KeyRound size={17}/></button>}
           {user&&<button className="iconbtn" aria-label="Cerrar sesión" onClick={async()=>{const {error}=await db.auth.signOut({scope:'local'});if(error)setAccountError(message(error))}}><LogOut size={18}/></button>}
           <button className="top-action" onClick={user?add:()=>setDialog({type:'account'})}>{user?<Plus size={16}/>:<LogIn size={16}/>}<span>{user?'Añadir':'Acceder'}</span></button>
           <button className="iconbtn menubtn" aria-label={menu?'Cerrar navegación':'Abrir navegación'} aria-expanded={menu} onClick={()=>setMenu(v=>!v)}>{menu?<X size={21}/>:<Menu size={21}/>}</button>
@@ -80,6 +81,7 @@ export default function App({user}:{user:User|null}){
       <footer><span>GGP BD</span><div>{approved&&last&&<span>Sincronizado · {last.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</span>}<a href="https://github.com/guillermogarcia137/GGP-BD/blob/main/docs/creditos.md" target="_blank" rel="noreferrer">Créditos <ArrowUpRight size={13}/></a></div></footer>
     </main></div>
     {dialog?.type==='account'&&<Account close={close}/>}
+    {dialog?.type==='password'&&user&&<SetPassword close={close}/>}
     {dialog?.type==='admin'&&approved&&user?.app_metadata?.ggp_admin===true&&<AdminPanel close={close}/>}
     {dialog?.type==='record'&&<RecordDialog card={dialog.card} initialKind={Object.hasOwn(kinds,filters.tipo||'')?filters.tipo as Kind:undefined} visits={data?.visits??[]} approved={approved} close={close} login={publicAccess} changed={refresh}/>}
   </div>
