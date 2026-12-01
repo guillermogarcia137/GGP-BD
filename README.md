@@ -31,7 +31,7 @@ La idea nace de necesitar un espacio donde organizar qué leer, jugar o ver, sin
 | IA | Asistente opcional para registrar, recomendar y enriquecer datos |
 | Dispositivos | Web adaptable/PWA; PC, móvil y tablet |
 
-## Arquitectura elegida (objetivo, no implementada aún)
+## Arquitectura elegida (implementación parcial)
 
 | Tecnología | Función |
 | --- | --- |
@@ -46,6 +46,7 @@ La idea nace de necesitar un espacio donde organizar qué leer, jugar o ver, sin
 | Cloudflare Pages | Alternativa gratuita futura si se necesita |
 | PWA | Instalación desde navegador; apps nativas solo si aportan valor |
 | Notion | Documentación y catálogo personal provisional |
+| Google Drive | Copias y archivos opcionales, con permisos privados |
 | Oracle SQL | Esquema educativo conservado; Java no es requisito |
 
 Primero se evaluarán Yamtrack y Ryot para reutilizar funcionalidades donde encajen, respetando sus licencias. No se promete una migración ni una bifurcación hasta probarlos.
@@ -68,7 +69,7 @@ Primero se evaluarán Yamtrack y Ryot para reutilizar funcionalidades donde enca
 
 No es necesario contratar Whakoom PRO ahora. Se priorizan alternativas gratuitas y las integraciones con mayor utilidad. Ninguna cuenta externa está conectada todavía.
 
-## Probar la versión actual
+## Probar la versión anterior (referencia)
 
 Abre [la demo](https://guillermogarcia137.github.io/ggp-bd/) o descarga y abre `web/index.html`. La demo utiliza almacenamiento local del navegador, permite añadir registros, buscar, filtrar, marcar favoritos, actualizar progreso, registrar minutos y exportar/importar JSON. No tiene autenticación, servidor ni sincronización.
 
@@ -78,6 +79,7 @@ Abre [la demo](https://guillermogarcia137.github.io/ggp-bd/) o descarga y abre `
 GGP-BD/
 ├── web/                      # Prototipo local HTML/CSS/JS
 ├── database/oracle/           # Esquema y consultas educativas
+├── database/postgresql/       # Esquema base aplicado en Supabase
 ├── docs/                      # Integraciones y seguridad
 └── README.md
 ```
@@ -88,7 +90,9 @@ GGP-BD/
 - [x] Esquema Oracle educativo y documentación multiusuario
 - [x] Acceso desde la portada web GGP (publicación pendiente de verificar)
 - [ ] Evaluar alternativas existentes y diseñar catálogo PostgreSQL
-- [ ] Configurar proyecto gratuito independiente y acceso por invitación
+- [x] Crear proyecto gratuito independiente en Supabase
+- [x] Aplicar siete tablas base con RLS y verificar permisos anónimos
+- [ ] Configurar Google OAuth y aprobación de invitados
 - [ ] Implementar interfaz TypeScript y RLS con pruebas de aislamiento
 - [ ] Importar Google Tasks y CSV con revisión de coincidencias
 - [ ] Metadatos, portadas y otras integraciones
@@ -98,6 +102,8 @@ GGP-BD/
 ## Privacidad y contribución
 
 No subir datos personales, exportaciones, secretos, tokens ni contraseñas a este repositorio público. Cada usuario tendrá datos aislados; el backend verificará su identidad y permisos. La documentación de Notion es personal y no se comparte como base de datos global.
+
+El backend PostgreSQL inicial ya está creado; el frontend anterior se rediseñará. Las siete tablas tienen RLS activo, sin lectura anónima; falta probar dos cuentas reales. La integración con Drive y el inicio de sesión siguen pendientes. Consulta [continuación del desarrollo](docs/continuar-desarrollo.md).
 
 El proyecto está en fase de prototipo. No hay despliegue de producción ni licencia definitiva seleccionada.
 
