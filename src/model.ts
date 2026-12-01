@@ -23,6 +23,8 @@ export function filterCards(cards: Card[], f: Filters) {
     (!f.favoritos || c.entry?.favorito))
   if (f.orden === 'titulo') result.sort((a,b) => a.titulo.localeCompare(b.titulo, 'es'))
   if (f.orden === 'anio') result.sort((a,b) => (b.anio || 0) - (a.anio || 0))
+  if (f.orden === 'reciente') result.sort((a,b) => (b.entry?.creado_en ?? '').localeCompare(a.entry?.creado_en ?? ''))
+  if (f.orden === 'avance') result.sort((a,b) => (b.entry?.porcentaje ?? -1) - (a.entry?.porcentaje ?? -1))
   return result
 }
 export function imageUrl(value: string | null | undefined) {
