@@ -1,0 +1,11 @@
+[
+  {"slug":"veinte-mil-leguas","titulo":"Veinte mil leguas de viaje submarino","tipo":"libro","autor":"Julio Verne","anio":1869,"cover":"art/veinte-mil-leguas.webp","hero":"art/nautilus-hero.webp"},
+  {"slug":"little-nemo","titulo":"Little Nemo in Slumberland","tipo":"comic","autor":"Winsor McCay","anio":1905,"cover":"art/little-nemo.webp"},
+  {"slug":"viaje-a-la-luna","titulo":"Viaje a la Luna","tipo":"pelicula","autor":"Georges Méliès","anio":1902,"cover":"art/viaje-a-la-luna.webp"},
+  {"slug":"hokusai-manga","titulo":"Hokusai Manga","tipo":"manga","autor":"Katsushika Hokusai","anio":1814,"cover":"art/hokusai-manga.webp"},
+  {"slug":"oregon-trail","titulo":"The Oregon Trail","tipo":"videojuego","autor":"Don Rawitsch, Bill Heinemann y Paul Dillenberger","anio":1971,"cover":"art/oregon-trail.webp"},
+  {"slug":"la-mer","titulo":"La mer","tipo":"musica","autor":"Claude Debussy","anio":1905,"cover":"art/la-mer.webp"},
+  {"slug":"lego-saturn-v","titulo":"NASA Apolo Saturno V","tipo":"lego","autor":"LEGO Ideas","anio":2017,"numero_set":"21309","cover":"art/lego-saturn-v.webp"},
+  {"slug":"dracula","titulo":"Drácula","tipo":"libro","autor":"Bram Stoker","anio":1897,"cover":"art/dracula.webp"},
+  {"slug":"tarot-de-marsella","titulo":"Tarot de Marsella","tipo":"carta","autor":"Nicolas Conver","anio":1760,"cover":"art/tarot-de-marsella.webp"}
+]

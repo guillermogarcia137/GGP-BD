@@ -1,16 +1,26 @@
-<div align="center">
+# GGP BD · Biblioteca multimedia
 
-# GGP BD
+Piloto multiusuario con React, TypeScript, Vite y PostgreSQL. Explora nueve fichas editoriales o entra con una cuenta aprobada para crear una biblioteca privada. LEGO admite número de set, paso de montaje, porcentaje, favoritos y sesiones.
 
-**Todo tu entretenimiento. Una sola biblioteca.**
+## Ejecutar
 
-![Estado](https://img.shields.io/badge/estado-prototipo-indigo)
-![Idioma](https://img.shields.io/badge/idioma-español-blue)
-![Coste](https://img.shields.io/badge/objetivo-0€-green)
+Se requiere Node 24. Ejecuta `npm ci`, `npm run dev` y abre la dirección indicada. Para validar usa `npm test` y `npm run build`. Las pruebas de navegador se ejecutan con `npx playwright install chromium` y `npm run test:e2e`.
 
-[Probar demo local](https://guillermogarcia137.github.io/ggp-bd/) · [Web GGP](https://guillermogarcia137.github.io/) · [Plan de integraciones](docs/integrations.md) · [Seguridad multiusuario](docs/multi-user.md)
+## Acceso y sincronización
 
-</div>
+El piloto usa el proyecto GGP-BD y su clave publicable. La vista pública contiene solo la selección incluida en el código. En Supabase Auth el administrador crea una cuenta con correo y contraseña por un canal privado, y habilita su UUID en `public.miembros`. El cliente no ofrece registro. El proveedor de Google se muestra cuando está habilitado en Supabase. Configurar redirecciones antes de activarlo.
+
+Las fichas y sesiones se leen al iniciar, al recuperar el foco o la conexión, después de escribir y cada 30 segundos con la pestaña visible. PostgreSQL comprueba la versión de cada ficha para evitar sobrescribir cambios concurrentes. Las ediciones requieren conexión.
+
+## Base de datos y comprobaciones
+
+Para otra instalación aplica en orden los cuatro scripts de `database/postgresql/` en una base Supabase nueva. La prueba `tests/aislamiento.sql` comprueba dos miembros y una identidad sin aprobar en una transacción que se revierte. Los tests del modelo cubren búsqueda, filtros, LEGO y portadas. El despliegue público y la prueba con dos sesiones de Auth en dispositivos independientes siguen pendientes.
+
+[Créditos visuales](docs/creditos.md) · [Integraciones previstas](docs/integrations.md) · [Arquitectura multiusuario](docs/multi-user.md)
+
+## Historial del proyecto
+
+<details><summary>Diseño y hoja de ruta anteriores al piloto React</summary>
 
 ## Qué es GGP BD
 
@@ -107,3 +117,5 @@ El backend PostgreSQL inicial ya está creado; el frontend anterior se rediseña
 
 El proyecto está en fase de prototipo. No hay despliegue de producción ni licencia definitiva seleccionada.
 
+
+</details>
