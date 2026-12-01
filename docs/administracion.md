@@ -1,6 +1,6 @@
 # Administración de usuarios
 
-El panel se abre mediante el icono de escudo en una sesión de un miembro activo con `app_metadata.ggp_admin === true`. El icono no concede permisos: la Edge Function admin-users comprueba el token con Auth, la confirmación de correo, el metadato no editable por el usuario y el estado activo de miembros en cada petición. La clave de servicio solo se lee en el entorno de la función.
+El panel se abre mediante el enlace Administración con escudo en el pie, en una sesión de un miembro activo con `app_metadata.ggp_admin === true`. El icono no concede permisos: la Edge Function admin-users comprueba el token con Auth, la confirmación de correo, el metadato no editable por el usuario y el estado activo de miembros en cada petición. La clave de servicio solo se lee en el entorno de la función.
 
 - Listado paginado de 50 cuentas; búsqueda por correo en la página actual.
 - Invitaciones por email mediante la API Auth Admin. El correo necesita SMTP operativo y la URL de retorno permitida en Auth; el proveedor SMTP integrado tiene limitaciones.
