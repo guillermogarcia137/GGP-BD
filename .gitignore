@@ -8,3 +8,6 @@ exports/
 *.log
 node_modules/
 target/
+dist/
+test-results/
+playwright-report/
