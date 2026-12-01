@@ -6,6 +6,10 @@ Aplicación multiusuario con React, TypeScript, Vite y PostgreSQL. Explora nueve
 
 [Abre GGP BD en tu dominio](https://guillermogarcia137.github.io/ggp-bd/). El código React compilado se ha integrado en el repositorio de la web GGP; la comprobación HTTP pública sigue pendiente. El prototipo anterior se conserva en [legacy.html](https://guillermogarcia137.github.io/ggp-bd/legacy.html) para recuperar datos locales. [Flujo de compilación](https://github.com/guillermogarcia137/guillermogarcia137.github.io/actions/workflows/ggp-bd-release.yml) · [Publicación](https://github.com/guillermogarcia137/guillermogarcia137.github.io/pull/5).
 
+## Interfaz
+
+Navegación superior, categorías como pestañas, portadas sin tarjetas decorativas, textos breves y selector de cuatro temas (índigo, azul noche, grafito y claro). El tema se guarda en el navegador; no se sincroniza entre dispositivos. Se mantienen los filtros, el registro de sesiones, LEGO, favoritos y exportaciones. Esta revisión no modifica el esquema ni la autorización.
+
 ## Ejecutar
 
 Se requiere Node 24. Ejecuta `npm ci`, `npm run dev` y abre la dirección indicada. Para validar usa `npm test` y `npm run build`. Las pruebas de navegador se ejecutan con `npx playwright install chromium` y `npm run test:e2e`.
