@@ -1,25 +1,103 @@
+<div align="center">
+
 # GGP BD
 
-Universal entertainment library. Personal data stays outside this public repository.
+**Todo tu entretenimiento. Una sola biblioteca.**
 
-## Strategy
-Notion-first usable catalog, evaluate existing self-hosted trackers (Yamtrack, Ryot, Floppy) before building a backend. Oracle SQL is an educational schema; a future PostgreSQL backend is optional.
+![Estado](https://img.shields.io/badge/estado-prototipo-indigo)
+![Idioma](https://img.shields.io/badge/idioma-español-blue)
+![Coste](https://img.shields.io/badge/objetivo-0€-green)
 
-## Features
-Books, comics, manga, anime, films, TV, games, music, cards; editions, physical/digital ownership, favorites, progress, sessions, search and external identifiers.
+[Probar demo local](https://guillermogarcia137.github.io/ggp-bd/) · [Web GGP](https://guillermogarcia137.github.io/) · [Plan de integraciones](docs/integrations.md) · [Seguridad multiusuario](docs/multi-user.md)
 
-## Quick start
-Open `web/index.html` in a browser for the local prototype. Data is saved only in that browser; export JSON for backup. No real accounts connected.
-Run `database/oracle/01_schema.sql` in an empty Oracle schema, then `02_queries.sql` for examples. Oracle scripts are not production deployment.
+</div>
 
-## Privacy
-Never commit personal exports, API tokens, cookies or credentials. Use OAuth and official export mechanisms; sync only after explicit authorization.
+## Qué es GGP BD
 
-## References
-- https://github.com/FuzzyGrim/Yamtrack
-- https://github.com/IgnisDa/ryot
-- https://github.com/Amoenus/Floppy
-- https://developers.google.com/workspace/tasks
-- https://developers.notion.com/
+Una aplicación universal para organizar libros, cómics, mangas, animes, series, películas, música, videojuegos y cartas desde cualquier dispositivo. Busca centralizar colecciones dispersas, importar datos de servicios externos y permitir añadir contenido manualmente. Cada usuario tendrá su cuenta privada, con registro por invitación al inicio.
 
-Status: initial prototype, integrations planned, not deployed.
+La idea nace de necesitar un espacio donde organizar qué leer, jugar o ver, sin convertir el ocio en obligaciones. El usuario podrá registrar capítulos completos, tiempo de lectura, episodios, sesiones de juego, favoritos y prioridades, sin spoilers.
+
+## Funciones
+
+| Área | Objetivo |
+| --- | --- |
+| Biblioteca | Catálogo de obras, ediciones, autores y formatos físicos/digitales |
+| Descubrimiento | Portadas, ISBN, autocompletado, géneros, búsqueda |
+| Actividad | Progreso por capítulo, episodio, porcentaje y sesiones |
+| Colecciones | Favoritos, listas, filtros, prioridades, pendientes |
+| Sincronización | Importaciones autorizadas, detección de duplicados y exportación |
+| Multiusuario | Google, invitaciones, datos privados y cuentas conectadas por usuario |
+| IA | Asistente opcional para registrar, recomendar y enriquecer datos |
+| Dispositivos | Web adaptable/PWA; PC, móvil y tablet |
+
+## Arquitectura elegida (objetivo, no implementada aún)
+
+| Tecnología | Función |
+| --- | --- |
+| TypeScript | Lenguaje principal, frontend y lógica de integración |
+| React + Vite | Interfaz web modular y compilación estática |
+| CSS | Diseño adaptable, oscuro/índigo y accesible |
+| PostgreSQL | Base de datos relacional de producción |
+| Supabase | PostgreSQL gestionado, Auth, REST y políticas RLS |
+| Google OAuth/OIDC | Inicio de sesión, separado de permisos de Google Tasks |
+| Edge Functions (TypeScript/Deno) | Integraciones privadas y operaciones privilegiadas |
+| GitHub Pages | Demo pública inicial en el dominio existente |
+| Cloudflare Pages | Alternativa gratuita futura si se necesita |
+| PWA | Instalación desde navegador; apps nativas solo si aportan valor |
+| Notion | Documentación y catálogo personal provisional |
+| Oracle SQL | Esquema educativo conservado; Java no es requisito |
+
+Primero se evaluarán Yamtrack y Ryot para reutilizar funcionalidades donde encajen, respetando sus licencias. No se promete una migración ni una bifurcación hasta probarlos.
+
+## Integraciones previstas
+
+| Servicio | Estrategia inicial |
+| --- | --- |
+| Google Tasks | API oficial de solo lectura / Takeout |
+| Whakoom | Importación de CSV PRO, si se necesita; sin API pública confirmada |
+| Steam | API oficial con autorización y visibilidad |
+| Epic Games / PlayStation | Exportaciones autorizadas o Playnite; investigar |
+| Netflix | Historial CSV |
+| HBO Max / Prime Video / Crunchyroll | Exportación disponible o registro manual |
+| Letterboxd | CSV |
+| Apple Music | MusicKit, sujeto a requisitos y costes |
+| Spotify | OAuth; modo desarrollo exige Premium del propietario y tiene límites |
+| Notion | Conexión opcional a una base por usuario |
+| TMDB / Open Library / Google Books / AniList / IGDB / MusicBrainz | Metadatos sujetos a licencia, cuotas y atribución |
+
+No es necesario contratar Whakoom PRO ahora. Se priorizan alternativas gratuitas y las integraciones con mayor utilidad. Ninguna cuenta externa está conectada todavía.
+
+## Probar la versión actual
+
+Abre [la demo](https://guillermogarcia137.github.io/ggp-bd/) o descarga y abre `web/index.html`. La demo utiliza almacenamiento local del navegador, permite añadir registros, buscar, filtrar, marcar favoritos, actualizar progreso, registrar minutos y exportar/importar JSON. No tiene autenticación, servidor ni sincronización.
+
+## Estructura
+
+```text
+GGP-BD/
+├── web/                      # Prototipo local HTML/CSS/JS
+├── database/oracle/           # Esquema y consultas educativas
+├── docs/                      # Integraciones y seguridad
+└── README.md
+```
+
+## Hoja de ruta
+
+- [x] Prototipo local y catálogo inicial en Notion
+- [x] Esquema Oracle educativo y documentación multiusuario
+- [x] Acceso desde la portada web GGP (publicación pendiente de verificar)
+- [ ] Evaluar alternativas existentes y diseñar catálogo PostgreSQL
+- [ ] Configurar proyecto gratuito independiente y acceso por invitación
+- [ ] Implementar interfaz TypeScript y RLS con pruebas de aislamiento
+- [ ] Importar Google Tasks y CSV con revisión de coincidencias
+- [ ] Metadatos, portadas y otras integraciones
+- [ ] PWA, exportación, eliminación de cuenta, copias de seguridad
+- [ ] IA opcional y conexión futura con ggpai
+
+## Privacidad y contribución
+
+No subir datos personales, exportaciones, secretos, tokens ni contraseñas a este repositorio público. Cada usuario tendrá datos aislados; el backend verificará su identidad y permisos. La documentación de Notion es personal y no se comparte como base de datos global.
+
+El proyecto está en fase de prototipo. No hay despliegue de producción ni licencia definitiva seleccionada.
+
