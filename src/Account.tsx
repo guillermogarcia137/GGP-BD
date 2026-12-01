@@ -14,3 +14,12 @@ export function Account({close}:{close:()=>void}) {
     <Problem text={error}/><button className="primary full" disabled={busy}><Mail size={17}/>{busy?'Entrando…':'Iniciar sesión'}</button>
   </form>{google&&<button className="secondary full" onClick={async()=>{const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)setError('No se ha podido acceder con Google.')}}>Continuar con Google</button>}</Modal>
 }
+
+export function SetPassword({close}:{close:()=>void}){
+  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[saved,setSaved]=useState(false)
+  return <Modal title="Contraseña" onClose={()=>{if(!busy)close()}}>{saved?<p role="status">Contraseña guardada.</p>:<form onSubmit={async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const password=String(f.get('password'));if(password!==String(f.get('confirm'))){setError('Las contraseñas no coinciden.');return}setBusy(true);setError('');try{const {error}=await db.auth.updateUser({password});if(error)setError(error.message);else setSaved(true)}catch{setError('No se pudo guardar la contraseña.')}finally{setBusy(false)}}}>
+    <label>Nueva contraseña<input type="password" name="password" autoComplete="new-password" minLength={12} required/></label>
+    <label>Repetir contraseña<input type="password" name="confirm" autoComplete="new-password" minLength={12} required/></label>
+    <Problem text={error}/><button className="primary full" disabled={busy}>{busy?'Guardando…':'Guardar contraseña'}</button>
+  </form>}</Modal>
+}
