@@ -1,6 +1,10 @@
 # GGP BD · Biblioteca multimedia
 
-Piloto multiusuario con React, TypeScript, Vite y PostgreSQL. Explora nueve fichas editoriales o entra con una cuenta aprobada para crear una biblioteca privada. LEGO admite número de set, paso de montaje, porcentaje, favoritos y sesiones.
+Aplicación multiusuario con React, TypeScript, Vite y PostgreSQL. Explora nueve fichas editoriales o entra con una cuenta aprobada para crear una biblioteca privada. LEGO admite número de set, paso de montaje, porcentaje, favoritos y sesiones.
+
+## Web pública
+
+[Abre GGP BD en tu dominio](https://guillermogarcia137.github.io/ggp-bd/). El código React compilado se ha integrado en el repositorio de la web GGP; la comprobación HTTP pública sigue pendiente. El prototipo anterior se conserva en [legacy.html](https://guillermogarcia137.github.io/ggp-bd/legacy.html) para recuperar datos locales. [Flujo de compilación](https://github.com/guillermogarcia137/guillermogarcia137.github.io/actions/workflows/ggp-bd-release.yml) · [Publicación](https://github.com/guillermogarcia137/guillermogarcia137.github.io/pull/5).
 
 ## Ejecutar
 
@@ -8,7 +12,7 @@ Se requiere Node 24. Ejecuta `npm ci`, `npm run dev` y abre la dirección indica
 
 ## Acceso y sincronización
 
-El piloto usa el proyecto GGP-BD y su clave publicable. La vista pública contiene solo la selección incluida en el código. En Supabase Auth el administrador crea una cuenta con correo y contraseña por un canal privado, y habilita su UUID en `public.miembros`. El cliente no ofrece registro. El proveedor de Google se muestra cuando está habilitado en Supabase. Configurar redirecciones antes de activarlo.
+La aplicación usa el proyecto GGP-BD y su clave publicable. La vista pública contiene solo la selección incluida en el código. En Supabase Auth el administrador crea una cuenta con correo y contraseña por un canal privado, y habilita su UUID en `public.miembros`. El cliente no ofrece registro. El proveedor de Google se muestra cuando está habilitado en Supabase. Configurar redirecciones antes de activarlo.
 
 Las fichas y sesiones se leen al iniciar, al recuperar el foco o la conexión, después de escribir y cada 30 segundos con la pestaña visible. PostgreSQL comprueba la versión de cada ficha para evitar sobrescribir cambios concurrentes. Las ediciones requieren conexión.
 
