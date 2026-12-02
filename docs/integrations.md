@@ -16,3 +16,11 @@ Start with read-only imports, explicit authorization, preview and deduplication.
 Apple Music permite buscar álbumes en el catálogo español. Google Tasks admite JSON de Takeout. Letterboxd admite watched.csv y watchlist.csv. Netflix admite el CSV de actividad de un perfil y permite elegir película o serie antes de guardar cada título. Los visionados repetidos se agrupan por título y los episodios se conservan como entradas individuales. Cada importador muestra una vista previa. El visitante guarda en su dispositivo y cada cuenta aprobada guarda en su biblioteca de Supabase.
 
 La prioridad para probar la sincronización entre iPhone y Windows es habilitar Google en Supabase y verificar dos usuarios reales. El acceso directo a Tasks requiere un consentimiento adicional. Quedan pendientes Steam, importaciones de juegos por Playnite, Whakoom y otros historiales de streaming. Para música personal quedan Apple Music y Spotify. Para ampliar el catálogo quedan los proveedores de metadatos y la búsqueda por número de set LEGO. Drive y Notion quedan como destinos opcionales de copia o intercambio.
+
+## Acceso con Google · configuración de producción
+
+En Supabase se ha guardado y verificado `https://guillermogarcia137.github.io/ggp-bd/` como Site URL y como URL de redirección permitida.
+
+Falta crear un cliente OAuth de tipo aplicación web en Google Auth Platform. Su origen JavaScript autorizado es `https://guillermogarcia137.github.io` y su URI de redirección autorizada es `https://cdxmsopztfdgpnltcjkb.supabase.co/auth/v1/callback`. Introducir ID y secreto directamente en Authentication → Sign In / Providers → Google en Supabase. Con las credenciales guardadas, comprobar inicio de sesión, sincronización entre dos dispositivos y aislamiento entre dos cuentas aprobadas. El acceso a Google Tasks por API se configura por separado.
+
+[Guía de Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
