@@ -34,3 +34,9 @@ La tabla de enlaces y la función steam-library están desplegadas en GGP-BD. Pa
 Apple Music personal requiere MusicKit en la web, una credencial de Apple Developer y autorización de cada usuario. Whakoom no documenta una API pública de vinculación. Se priorizan las conexiones directas para los siguientes servicios.
 
 El selector de Apariencia incorpora las 50 paletas de [Web 3D](https://github.com/guillermogarcia137/3D), agrupadas, y el modo Sistema. Space Grotesk es la tipografía general. Las nuevas instalaciones empiezan en Tokyo Night y el navegador recuerda el tema elegido.
+
+## Whakoom
+
+En **Conexiones → Whakoom**, pega la URL pública del perfil o de la Comicteca y carga la lista. Elige una serie para previsualizar sus ejemplares en propiedad, con sus portadas y enlaces. Puedes seleccionar cuáles guardar. Cada ficha conserva el enlace de origen y usa un identificador estable derivado de la cuenta de GGP BD y del ID del ejemplar en Whakoom. Repetir la importación omite los ejemplares existentes y conserva sus datos y progreso.
+
+La consulta se hace bajo demanda desde la función de Supabase `whakoom-library`, disponible para miembros aprobados. Utiliza las páginas públicas de Whakoom sin credenciales del servicio y sin CSV. El flujo actual se importa por series y no sincroniza borrados, privacidad ni progreso de lectura.
