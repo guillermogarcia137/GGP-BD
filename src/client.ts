@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import type { Entry, Visit, Work, Kind } from './model'
+import {saveDevice,deleteDevice,visitDevice} from './device'
 import selection from './selection.json'
 
 // Configuración pública. La autorización se aplica en PostgreSQL.
@@ -33,20 +34,23 @@ export async function fetchLibrary(uid: string) {
   return { works, entries, visits }
 }
 export type Snapshot = NonNullable<Awaited<ReturnType<typeof fetchLibrary>>>
-export type EntryInput = Pick<Entry, 'estado'|'formato'|'favorito'|'porcentaje'|'notas'|'progreso'|'plataforma'> & Partial<Pick<Entry,'obra_id'|'titulo_manual'|'tipo_manual'|'numero_set_manual'|'portada_manual'|'creador_manual'>>
-export async function saveEntry(values: EntryInput, previous?: Entry) {
+export type EntryInput = Pick<Entry, 'estado'|'formato'|'favorito'|'porcentaje'|'notas'|'progreso'|'plataforma'> & Partial<Pick<Entry,'id'|'obra_id'|'titulo_manual'|'tipo_manual'|'numero_set_manual'|'portada_manual'|'creador_manual'>>
+export async function saveEntry(values: EntryInput, previous?: Entry,device=false) {
+  if(device)return saveDevice(values,previous)
   const query = previous ? db.from('biblioteca').update(values).eq('id',previous.id).eq('version',previous.version) : db.from('biblioteca').insert(values)
   const { data, error } = await query.select('id').maybeSingle()
   if (error?.code === '23505') throw new Error('Ya tienes esta obra en tu biblioteca.')
   if (error) throw error
   if (!data) throw new Error('La ficha ha cambiado en otro dispositivo. Cierra y vuelve a abrirla para revisar la última versión.')
 }
-export async function removeEntry(entry: Entry) {
+export async function removeEntry(entry: Entry,device=false) {
+  if(device)return deleteDevice(entry)
   const { data, error } = await db.from('biblioteca').delete().eq('id',entry.id).eq('version',entry.version).select('id').maybeSingle()
   if (error) throw error
   if (!data) throw new Error('La ficha ha cambiado. Cierra y vuelve a abrirla antes de eliminarla.')
 }
-export async function addVisit(id: string, entry: Entry, minutos: number, detalle: string) {
+export async function addVisit(id: string, entry: Entry, minutos: number, detalle: string,device=false) {
+  if(device)return visitDevice(id,entry,minutos,detalle)
   const { error } = await db.from('sesiones').insert({id, biblioteca_id:entry.id,minutos,detalle:detalle.trim() || null})
   // Al reintentar después de una respuesta perdida, se usa el mismo UUID.
   if (error && error.code !== '23505') throw error

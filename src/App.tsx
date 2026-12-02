@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { Activity, ArrowUpRight, BookOpen, Bookmark, ChevronRight, CloudCheck, Compass, Grid2X2, Heart, House, Layers, List, LoaderCircle, LogIn, LogOut, Menu, Plus, RefreshCw, Search, SlidersHorizontal, Settings2, ShieldCheck, KeyRound, X } from 'lucide-react'
-import { db, editorial } from './client'
+import {Connections} from './Connections'
+import {importId} from './imports'
+import {Cable} from 'lucide-react'
+import { db, editorial,saveEntry } from './client'
 import { filterCards, formats, kinds, libraryCards, states, type Card, type Filters, type Kind } from './model'
 import { href, navigate, sections, useRoute, type Section } from './navigation'
 import { Account, SetPassword } from './Account'
@@ -10,7 +13,7 @@ import { RecordDialog } from './RecordDialog'
 import { KindIcon, Problem, Tiles, message } from './ui'
 import { useLibrary } from './useLibrary'
 import { downloadLibrary } from './exportLibrary'
-const navIcons={inicio:House,explorar:Compass,biblioteca:BookOpen,favoritos:Heart,actividad:Activity}
+const navIcons={inicio:House,explorar:Compass,biblioteca:BookOpen,favoritos:Heart,actividad:Activity,conexiones:Cable}
 const plural:Record<Kind,string>={libro:'Libros',comic:'Cómics',manga:'Manga',anime:'Anime',serie:'Series',pelicula:'Películas',videojuego:'Videojuegos',musica:'Música',carta:'Cartas',lego:'LEGO'}
 const homeKinds=Object.keys(kinds) as Kind[]
 const lightThemes=new Set(['light','sand','ice','lavender','rose','paper','mint'])
@@ -63,12 +66,17 @@ export default function App({user}:{user:User|null}){
       <div className="collection-bar"><label className="top-search"><Search size={17}/><input ref={search} type="search" aria-label="Buscar obras" placeholder="Buscar por título, autor o set…" value={filters.q||''} onChange={e=>navigate(privatePage&&page!=='actividad'?page:'explorar',{...(page==='actividad'?{}:filters),q:e.target.value},true)}/><kbd>/</kbd></label></div>
     <main id="contenido"><Problem text={error||accountError}/>{error&&user&&<button className="secondary" onClick={refresh}>Reintentar sincronización</button>}
     {home&&<>
-      <div className="page-title"><div><h1>Inicio</h1></div>{approved&&<button className="sync-label" onClick={refresh} title="Actualizar ahora"><CloudCheck size={16}/> {syncing?'Actualizando…':'Sincronizar'}</button>}</div>
+      <div className="page-title"><div><h1>Inicio</h1></div>{approved&&user&&<button className="sync-label" onClick={refresh} title="Actualizar ahora"><CloudCheck size={16}/> {syncing?'Actualizando…':'Sincronizar'}</button>}</div>
       {inCourse.length>0&&<section><div className="section-head"><h2>En curso</h2><a href={href('biblioteca',{estado:'en_curso'})}>Ver todo <ChevronRight size={15}/></a></div><Tiles cards={inCourse.slice(0,5)} onOpen={onOpen} list={list}/></section>}
       <section><div className="section-head"><h2>Catálogo</h2><a href={href('explorar')}>Ver todo <ChevronRight size={15}/></a></div>
         <div className="chips homechips"><a className="chip on" href={href('explorar')}><Layers size={15}/>Todas</a>{homeKinds.map(k=><a className="chip" href={href('explorar',{tipo:k})} key={k}><KindIcon kind={k}/>{plural[k]}</a>)}</div>
         <Tiles cards={ordered} onOpen={onOpen} list={list}/></section></>}
-    {!home&&<><div className="page-title"><div><h1>{sections[page]}</h1></div>{approved&&privatePage&&<button className="secondary" onClick={refresh} disabled={syncing}><RefreshCw size={15}/>{syncing?'Actualizando…':'Actualizar'}</button>}</div>
+     {page==='conexiones'&&<Connections owner={user?.id??'device'} savedIds={new Set(entries.map(c=>c.entry!.id))} save={async c=>{
+       if(!approved)throw Error('Tu biblioteca aún no está disponible.')
+       await saveEntry({id:await importId(user?.id??'device',c.id),titulo_manual:c.titulo,tipo_manual:c.tipo,creador_manual:c.autor||null,portada_manual:c.cover||null,estado:c.estado,formato:null,favorito:false,porcentaje:null,notas:null,progreso:null,plataforma:null},undefined,!user)
+       await refresh()
+     }}/>}
+    {!home&&page!=='conexiones'&&<><div className="page-title"><div><h1>{sections[page]}</h1></div>{approved&&privatePage&&<button className="secondary" onClick={refresh} disabled={syncing}><RefreshCw size={15}/>{syncing?'Actualizando…':'Actualizar'}</button>}</div>
     {approved&&data&&(page==='biblioteca'||page==='actividad')&&<div className="actions" role="group" aria-label="Exportar biblioteca" style={{marginBottom:16}}><button className="secondary" onClick={()=>{try{downloadLibrary(data,'json')}catch(e){setAccountError(message(e))}}}>Descargar copia JSON</button><button className="secondary" onClick={()=>{try{downloadLibrary(data,'csv')}catch(e){setAccountError(message(e))}}}>Exportar CSV</button></div>}
     {privatePage&&!approved?<div className="empty"><div className="empty-icon">{status==='loading'?<LoaderCircle/>:<Bookmark/>}</div><h2>{status==='loading'?'Cargando biblioteca…':status==='pending'?'Cuenta pendiente de aprobación':status==='error'?'No se pudo cargar tu biblioteca':'Inicia sesión'}</h2>{status==='pending'&&<p>Falta la aprobación del administrador.</p>}{status!=='loading'&&<button className="primary" onClick={user?refresh:()=>setDialog({type:'account'})}>{user?'Comprobar acceso':'Acceder a mi cuenta'}</button>}</div>:
     page==='actividad'?<section><div className="stats"><div><strong>{entries.length}</strong><span>Obras guardadas</span></div><div><strong>{data?.visits.length||0}</strong><span>Sesiones</span></div><div><strong>{data?.visits.reduce((n,s)=>n+s.minutos,0)||0}</strong><span>Minutos registrados</span></div></div><div className="section-head"><h2>Sesiones recientes</h2></div>{!data?.visits.length?<p className="empty">Abre una ficha de tu biblioteca y pulsa «Registrar sesión».</p>:<div className="timeline">{data.visits.map(v=>{const item=entries.find(c=>c.entry?.id===v.biblioteca_id);return <button key={v.id} onClick={()=>item&&onOpen(item)}><Activity size={18}/><span><b>{item?.titulo||'Obra'}</b><small>{new Date(v.fecha).toLocaleString('es-ES')}{v.detalle&&' · '+v.detalle}</small></span><strong>{v.minutos} min</strong></button>})}</div>}</section>:
@@ -82,7 +90,7 @@ export default function App({user}:{user:User|null}){
       <button className="textbtn" onClick={()=>navigate(page)}>Limpiar filtros</button></div>}
       {filtered.length?<Tiles cards={filtered} onOpen={onOpen} list={list}/>:<div className="empty"><div className="empty-icon"><Search/></div><h2>{activeFilters?'No hay coincidencias':page==='favoritos'?'Aún no tienes favoritos':'Sin obras en esta vista'}</h2>{activeFilters?<button className="secondary" onClick={()=>navigate(page)}>Limpiar filtros</button>:<a className="secondary" href={href('explorar')}>Explorar catálogo</a>}</div>}
       {page==='biblioteca'&&<button className="secondary add-manual" onClick={add}><Plus size={16}/>Añadir obra manual</button>}</section>}</>}
-      <footer className="site-footer"><div className="footer-brand"><strong>GGP BD</strong>{approved&&last&&<small>Sincronizado · {last.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</small>}</div><div className="footer-links" aria-label="Enlaces y cuenta">
+      <footer className="site-footer"><div className="footer-brand"><strong>GGP BD</strong>{!user&&<small>Guardado en este dispositivo</small>}{approved&&user&&last&&<small>Sincronizado · {last.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</small>}</div><div className="footer-links" aria-label="Enlaces y cuenta">
         {approved&&user?.app_metadata?.ggp_admin===true&&<button onClick={()=>setDialog({type:'admin'})}><ShieldCheck size={14}/>Administración</button>}
         {user&&<button onClick={()=>setDialog({type:'password'})}><KeyRound size={14}/>Cambiar contraseña</button>}
         <a href="https://app.notion.com/p/42995e370a7981fc8a5ac63846360fa9" target="_blank" rel="noreferrer">Documentación <ArrowUpRight size={13}/></a>
@@ -94,6 +102,6 @@ export default function App({user}:{user:User|null}){
     {dialog?.type==='account'&&<Account close={close}/>}
     {dialog?.type==='password'&&user&&<SetPassword close={close}/>}
     {dialog?.type==='admin'&&approved&&user?.app_metadata?.ggp_admin===true&&<AdminPanel close={close}/>}
-    {dialog?.type==='record'&&<RecordDialog card={dialog.card} initialKind={Object.hasOwn(kinds,filters.tipo||'')?filters.tipo as Kind:undefined} visits={data?.visits??[]} approved={approved} close={close} login={publicAccess} changed={refresh}/>}
+    {dialog?.type==='record'&&<RecordDialog device={!user} card={dialog.card} initialKind={Object.hasOwn(kinds,filters.tipo||'')?filters.tipo as Kind:undefined} visits={data?.visits??[]} approved={approved} close={close} login={publicAccess} changed={refresh}/>}
   </div>
 }

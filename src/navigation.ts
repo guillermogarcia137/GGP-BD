@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { Filters } from './model'
-export const sections = { inicio: 'Inicio', explorar: 'Explorar', biblioteca: 'Mi biblioteca', favoritos: 'Favoritos', actividad: 'Actividad' } as const
+export const sections = { inicio: 'Inicio', explorar: 'Explorar', biblioteca: 'Mi biblioteca', favoritos: 'Favoritos', actividad: 'Actividad', conexiones:'Conexiones' } as const
 export type Section = keyof typeof sections
 export function href(page: Section, filters: Filters = {}) {
   const values = Object.entries(filters).filter(([,v]) => Boolean(v))

@@ -3,8 +3,8 @@ import { BookmarkPlus, Check, Clock3, Heart, Pencil, Trash2 } from 'lucide-react
 import { addVisit, removeEntry, saveEntry, type EntryInput } from './client'
 import { formats, imageUrl, kinds, states, type Card, type Format, type Kind, type Status, type Visit } from './model'
 import { Cover, KindIcon, Modal, Problem, message } from './ui'
-type Props = { card?: Card; visits: Visit[]; approved: boolean; initialKind?: Kind; close:()=>void; login:()=>void; changed:()=>Promise<void> }
-export function RecordDialog({card,visits,approved,initialKind,close,login,changed}:Props) {
+type Props = { device:boolean; card?: Card; visits: Visit[]; approved: boolean; initialKind?: Kind; close:()=>void; login:()=>void; changed:()=>Promise<void> }
+export function RecordDialog({device,card,visits,approved,initialKind,close,login,changed}:Props) {
   const entry=card?.entry, manual=!card || (!!entry && !entry.obra_id)
   const [mode,setMode]=useState<'view'|'edit'|'delete'|'visit'>(card?'view':'edit')
   const [kind,setKind]=useState<Kind>(card?.tipo ?? initialKind ?? 'libro')
@@ -21,7 +21,7 @@ export function RecordDialog({card,visits,approved,initialKind,close,login,chang
       progreso:val('progreso'),porcentaje:val('porcentaje')===null?null:Number(val('porcentaje')),notas:val('notas'),plataforma:val('plataforma')}
     if(manual)Object.assign(input,{titulo_manual:val('titulo'),tipo_manual:kind,creador_manual:val('autor'),portada_manual:val('cover'),numero_set_manual:kind==='lego'?val('numero'):null})
     else input.obra_id=card!.id
-    void run(()=>saveEntry(input,entry))
+    void run(()=>saveEntry(input,entry,device))
   }
   const title=mode==='delete'?'Eliminar de mi biblioteca':mode==='visit'?'Registrar sesión':mode==='edit'?(entry?'Editar ficha':manual?'Añadir obra manual':'Añadir a mi biblioteca'):'Ficha de la obra'
   return <Modal title={title} onClose={()=>{if(!busy)close()}}>
@@ -46,8 +46,8 @@ export function RecordDialog({card,visits,approved,initialKind,close,login,chang
       <label>Notas privadas<textarea name="notas" rows={2} defaultValue={entry?.notas??''}/></label>
       <label className="check"><input type="checkbox" name="favorito" defaultChecked={entry?.favorito}/> Marcar como favorito</label>
       <Problem text={error}/><button className="primary full" disabled={busy}><Check size={17}/>{busy?'Guardando…':'Guardar en mi biblioteca'}</button></form>}
-    {mode==='delete'&&<><p>Se eliminarán esta ficha privada y sus {recent.length} sesiones. Esta acción es permanente.</p><Problem text={error}/><div className="actions"><button className="secondary" disabled={busy} onClick={()=>setMode('view')}>Cancelar</button><button className="destructive" disabled={busy} onClick={()=>run(()=>removeEntry(entry!))}>Eliminar ficha</button></div></>}
-    {mode==='visit'&&<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void run(()=>addVisit(visitId,entry!,Number(f.get('minutos')),String(f.get('detalle')??'')))}}>
+    {mode==='delete'&&<><p>Se eliminarán esta ficha privada y sus {recent.length} sesiones. Esta acción es permanente.</p><Problem text={error}/><div className="actions"><button className="secondary" disabled={busy} onClick={()=>setMode('view')}>Cancelar</button><button className="destructive" disabled={busy} onClick={()=>run(()=>removeEntry(entry!,device))}>Eliminar ficha</button></div></>}
+    {mode==='visit'&&<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void run(()=>addVisit(visitId,entry!,Number(f.get('minutos')),String(f.get('detalle')??''),device))}}>
       <label>Duración en minutos<input name="minutos" type="number" min="1" max="1440" step="1" required/></label><label>Detalle de la sesión<textarea name="detalle" rows={2}/></label>
       <Problem text={error}/><button className="primary" disabled={busy}><Check size={17}/>Guardar sesión</button></form>}
   </Modal>

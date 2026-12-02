@@ -2,6 +2,10 @@
 
 Aplicación multiusuario con React, TypeScript, Vite y PostgreSQL. Explora nueve fichas editoriales o entra con una cuenta aprobada para crear una biblioteca privada. LEGO admite número de set, paso de montaje, porcentaje, favoritos y sesiones.
 
+## Conexiones
+
+Desde la pestaña **Conexiones** se pueden buscar álbumes en el catálogo español de Apple Music e importar tareas de un archivo JSON de Google Takeout. Cada resultado se revisa antes de guardar. La misma fuente y el mismo identificador se guardan una vez por biblioteca. Una colección de visitante se guarda en el navegador; las cuentas aprobadas escriben en PostgreSQL. Las colecciones de visitante y cuenta son independientes.
+
 ## Web pública
 
 [Abre GGP BD en tu dominio](https://guillermogarcia137.github.io/ggp-bd/). El código React compilado se ha integrado en el repositorio de la web GGP; la comprobación HTTP pública sigue pendiente. El prototipo anterior se conserva en [legacy.html](https://guillermogarcia137.github.io/ggp-bd/legacy.html) para recuperar datos locales. [Flujo de compilación](https://github.com/guillermogarcia137/guillermogarcia137.github.io/actions/workflows/ggp-bd-release.yml) · [Publicación](https://github.com/guillermogarcia137/guillermogarcia137.github.io/pull/5).
