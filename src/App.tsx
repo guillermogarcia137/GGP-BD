@@ -13,13 +13,16 @@ import { RecordDialog } from './RecordDialog'
 import { KindIcon, Problem, Tiles, message } from './ui'
 import { useLibrary } from './useLibrary'
 import { downloadLibrary } from './exportLibrary'
+import {applyPalette,paletteGroups,palettes3d} from './palettes'
 const navIcons={inicio:House,explorar:Compass,biblioteca:BookOpen,favoritos:Heart,actividad:Activity,conexiones:Cable}
 const plural:Record<Kind,string>={libro:'Libros',comic:'Cómics',manga:'Manga',anime:'Anime',serie:'Series',pelicula:'Películas',videojuego:'Videojuegos',musica:'Música',carta:'Cartas',lego:'LEGO'}
 const homeKinds=Object.keys(kinds) as Kind[]
-const lightThemes=new Set(['light','sand','ice','lavender','rose','paper','mint'])
 const themes={indigo:'Índigo',navy:'Azul noche',graphite:'Grafito',light:'Claro',oled:'OLED',violet:'Violeta',ocean:'Océano',forest:'Bosque',burgundy:'Burdeos',amber:'Ámbar',slate:'Pizarra',sand:'Arena',ice:'Hielo',lavender:'Lavanda',midnight:'Medianoche',mocha:'Moca',nord:'Nórdico',rose:'Rosa',paper:'Papel',mint:'Menta',system:'Sistema'} as const
 type Theme=keyof typeof themes
-function initialTheme():Theme{try{const t=localStorage.getItem('ggp-bd-theme');return t&&Object.hasOwn(themes,t)?t as Theme:'indigo'}catch{return 'indigo'}}
+function initialTheme(){
+  const fallback='pv-oma-tokyo-night'
+  try{const id=localStorage.getItem('ggp-bd-theme');return id&&(Object.hasOwn(themes,id)||palettes3d.has(id))?id:fallback}catch{return fallback}
+}
 type Density='compact'|'normal'|'large'
 type CoverFit='contain'|'cover'
 function preference<T extends string>(key:string,values:readonly T[],fallback:T):T{try{const value=localStorage.getItem(key);return values.includes(value as T)?value as T:fallback}catch{return fallback}}
@@ -28,7 +31,7 @@ type Dialog={type:'record';card?:Card}|{type:'account'}|{type:'admin'}|{type:'pa
 
 export default function App({user}:{user:User|null}){
   const {page,filters}=useRoute(),{data,status,error,syncing,last,refresh}=useLibrary(user?.id)
-  const [dialog,setDialog]=useState<Dialog>(null),[menu,setMenu]=useState(false),[advanced,setAdvanced]=useState(false),[list,setList]=useState(()=>preference('ggp-bd-view',['grid','list'],'grid')==='list'),[density,setDensity]=useState<Density>(()=>preference('ggp-bd-density',['compact','normal','large'],'normal')),[coverFit,setCoverFit]=useState<CoverFit>(()=>preference('ggp-bd-cover-fit',['contain','cover'],'contain')),[theme,setTheme]=useState<Theme>(initialTheme),[themeOpen,setThemeOpen]=useState(false),[accountError,setAccountError]=useState('')
+  const [dialog,setDialog]=useState<Dialog>(null),[menu,setMenu]=useState(false),[advanced,setAdvanced]=useState(false),[list,setList]=useState(()=>preference('ggp-bd-view',['grid','list'],'grid')==='list'),[density,setDensity]=useState<Density>(()=>preference('ggp-bd-density',['compact','normal','large'],'normal')),[coverFit,setCoverFit]=useState<CoverFit>(()=>preference('ggp-bd-cover-fit',['contain','cover'],'contain')),[theme,setTheme]=useState(initialTheme),[themeOpen,setThemeOpen]=useState(false),[accountError,setAccountError]=useState('')
   const search=useRef<HTMLInputElement>(null)
   const approved=status==='ready',home=page==='inicio',privatePage=['biblioteca','favoritos','actividad'].includes(page)
   const entries=data?libraryCards(data.entries,data.works):[]
@@ -45,7 +48,7 @@ export default function App({user}:{user:User|null}){
   useEffect(()=>{setMenu(false);setThemeOpen(false);window.scrollTo(0,0)},[page])
   useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){setMenu(false);setThemeOpen(false)}if(e.key==='/'&&!dialog&&!['INPUT','TEXTAREA','SELECT'].includes((e.target as HTMLElement)?.tagName)){e.preventDefault();search.current?.focus()}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[dialog])
   useEffect(()=>{if(status==='pending')setDialog(null)},[status])
-  useEffect(()=>{const media=window.matchMedia('(prefers-color-scheme: dark)');const apply=()=>{const resolved=theme==='system'?(media.matches?'graphite':'light'):theme;const light=lightThemes.has(resolved);document.documentElement.dataset.theme=resolved;document.documentElement.dataset.colorMode=light?'light':'dark';const icon=document.querySelector<HTMLLinkElement>('link[rel="icon"]');if(icon)icon.href=light?'./marca-negra.svg?v=3':'./marca.svg?v=3';const themeColor=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');if(themeColor)themeColor.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()};apply();media.addEventListener('change',apply);storePreference('ggp-bd-theme',theme);return()=>media.removeEventListener('change',apply)},[theme])
+  useEffect(()=>{const media=window.matchMedia('(prefers-color-scheme: dark)');const apply=()=>{const resolved=theme==='system'?(media.matches?'graphite':'light'):theme;const light=applyPalette(document.documentElement,resolved);const icon=document.querySelector<HTMLLinkElement>('link[rel="icon"]');if(icon)icon.href=light?'./marca-negra.svg?v=3':'./marca.svg?v=3';const themeColor=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');if(themeColor)themeColor.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()};apply();media.addEventListener('change',apply);storePreference('ggp-bd-theme',theme);return()=>media.removeEventListener('change',apply)},[theme])
   useEffect(()=>{storePreference('ggp-bd-view',list?'list':'grid');storePreference('ggp-bd-density',density);storePreference('ggp-bd-cover-fit',coverFit)},[list,density,coverFit])
   const add=()=>{if(approved)setDialog({type:'record'});else publicAccess()}
   const inCourse=entries.filter(c=>c.entry?.estado==='en_curso')
@@ -55,7 +58,11 @@ export default function App({user}:{user:User|null}){
         <a className="brand" href={href('inicio')}><img src="./marca.svg?v=3" alt=""/><span>GGP <em>BD</em></span></a>
         <nav className={menu?'main-nav expanded':'main-nav'} aria-label="Navegación principal">{(Object.keys(sections) as Section[]).map(k=>{const Icon=navIcons[k];return <a key={k} href={href(k)} onClick={()=>setMenu(false)} aria-current={page===k?'page':undefined} className={'navitem '+(page===k?'selected':'')}><Icon size={16}/><span>{sections[k]}</span></a>})}</nav>
         <div className="mast-actions">
-          <div className="theme-control"><button className="iconbtn theme-trigger" aria-label="Elegir tema" aria-expanded={themeOpen} onClick={()=>setThemeOpen(v=>!v)}><Settings2 size={19}/></button>{themeOpen&&<div className="theme-menu"><div className="appearance-head"><strong>Apariencia</strong><button className="iconbtn" aria-label="Cerrar apariencia" onClick={()=>setThemeOpen(false)}><X size={17}/></button></div><div className="theme-grid">{(Object.keys(themes) as Theme[]).map(t=><button key={t} className="theme-option" aria-pressed={theme===t} onClick={()=>setTheme(t)}><i className={'swatch '+t}/><span>{themes[t]}</span>{theme===t&&<b aria-hidden="true">✓</b>}</button>)}</div><div className="appearance-settings"><label>Tamaño de portadas<select value={density} onChange={e=>setDensity(e.target.value as Density)}><option value="compact">Pequeño</option><option value="normal">Mediano</option><option value="large">Grande</option></select></label><label>Imagen<select value={coverFit} onChange={e=>setCoverFit(e.target.value as CoverFit)}><option value="contain">Completa</option><option value="cover">Rellenar</option></select></label><label>Vista<select value={list?'list':'grid'} onChange={e=>setList(e.target.value==='list')}><option value="grid">Cuadrícula</option><option value="list">Lista</option></select></label></div></div>}</div>
+          <div className="theme-control"><button className="iconbtn theme-trigger" aria-label="Elegir tema" aria-expanded={themeOpen} onClick={()=>setThemeOpen(v=>!v)}><Settings2 size={19}/></button>{themeOpen&&<div className="theme-menu"><div className="appearance-head"><strong>Apariencia</strong><button className="iconbtn" aria-label="Cerrar apariencia" onClick={()=>setThemeOpen(false)}><X size={17}/></button></div><div className="appearance-settings"><label>Tema<select value={theme} onChange={e=>setTheme(e.target.value)}>
+            <option value="system">Sistema</option>
+            {[...paletteGroups].map(([group,palettes])=><optgroup key={group} label={group}>{palettes.map(palette=><option key={palette.id} value={palette.id}>{palette.label}</option>)}</optgroup>)}
+            <optgroup label="GGP BD">{(Object.keys(themes) as Theme[]).filter(t=>t!=='system').map(t=><option key={t} value={t}>{themes[t]}</option>)}</optgroup>
+          </select></label><label>Tamaño de portadas<select value={density} onChange={e=>setDensity(e.target.value as Density)}><option value="compact">Pequeño</option><option value="normal">Mediano</option><option value="large">Grande</option></select></label><label>Imagen<select value={coverFit} onChange={e=>setCoverFit(e.target.value as CoverFit)}><option value="contain">Completa</option><option value="cover">Rellenar</option></select></label><label>Vista<select value={list?'list':'grid'} onChange={e=>setList(e.target.value==='list')}><option value="grid">Cuadrícula</option><option value="list">Lista</option></select></label></div></div>}</div>
           {user&&<button className="iconbtn" aria-label="Cerrar sesión" onClick={async()=>{const {error}=await db.auth.signOut({scope:'local'});if(error)setAccountError(message(error))}}><LogOut size={18}/></button>}
           <button className="top-action" onClick={user?add:()=>setDialog({type:'account'})}>{user?<Plus size={16}/>:<LogIn size={16}/>}<span>{user?'Añadir':'Acceder'}</span></button>
           <button className="iconbtn menubtn" aria-label={menu?'Cerrar navegación':'Abrir navegación'} aria-expanded={menu} onClick={()=>setMenu(v=>!v)}>{menu?<X size={21}/>:<Menu size={21}/>}</button>
@@ -71,7 +78,7 @@ export default function App({user}:{user:User|null}){
       <section><div className="section-head"><h2>Catálogo</h2><a href={href('explorar')}>Ver todo <ChevronRight size={15}/></a></div>
         <div className="chips homechips"><a className="chip on" href={href('explorar')}><Layers size={15}/>Todas</a>{homeKinds.map(k=><a className="chip" href={href('explorar',{tipo:k})} key={k}><KindIcon kind={k}/>{plural[k]}</a>)}</div>
         <Tiles cards={ordered} onOpen={onOpen} list={list}/></section></>}
-     {page==='conexiones'&&<Connections owner={user?.id??'device'} savedIds={new Set(entries.map(c=>c.entry!.id))} save={async c=>{
+     {page==='conexiones'&&<Connections approved={approved&&!!user} refresh={refresh} owner={user?.id??'device'} savedIds={new Set(entries.map(c=>c.entry!.id))} save={async c=>{
        if(!approved)throw Error('Tu biblioteca aún no está disponible.')
        await saveEntry({id:await importId(user?.id??'device',c.id),titulo_manual:c.titulo,tipo_manual:c.tipo,creador_manual:c.autor||null,portada_manual:c.cover||null,estado:c.estado,formato:null,favorito:false,porcentaje:null,notas:null,progreso:null,plataforma:null},undefined,!user)
        await refresh()

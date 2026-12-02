@@ -11,7 +11,7 @@ const subscribe = (fn: () => void) => { window.addEventListener('hashchange', fn
 export function useRoute() {
   const hash = useSyncExternalStore(subscribe, () => location.hash)
   const [path, params] = hash.replace(/^#\/?/, '').split('?')
-  const page: Section = Object.hasOwn(sections,path) ? path as Section : 'inicio'
+  const page: Section = Object.hasOwn(sections,path) ? path as Section : new URLSearchParams(location.search).has('steam_state') ? 'conexiones' : 'inicio'
   return { page, filters: Object.fromEntries(new URLSearchParams(params)) as Filters }
 }
 export function navigate(page: Section, filters: Filters = {}, replace = false) {

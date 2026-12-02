@@ -24,3 +24,13 @@ En Supabase se ha guardado y verificado `https://guillermogarcia137.github.io/gg
 Falta crear un cliente OAuth de tipo aplicación web en Google Auth Platform. Su origen JavaScript autorizado es `https://guillermogarcia137.github.io` y su URI de redirección autorizada es `https://cdxmsopztfdgpnltcjkb.supabase.co/auth/v1/callback`. Introducir ID y secreto directamente en Authentication → Sign In / Providers → Google en Supabase. Con las credenciales guardadas, comprobar inicio de sesión, sincronización entre dos dispositivos y aislamiento entre dos cuentas aprobadas. El acceso a Google Tasks por API se configura por separado.
 
 [Guía de Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
+
+## Cuentas externas y temas de Web 3D
+
+Steam usa OpenID para verificar la cuenta y GetOwnedGames para consultar la biblioteca visible. El enlace se guarda por cuenta aprobada de GGP BD. Desde Conexiones se puede revisar e incorporar títulos en bloque. Las reimportaciones añaden juegos nuevos por App ID y conservan cambios en fichas existentes. El tiempo de juego aparece en la vista previa. La sincronización se inicia desde el botón de consulta.
+
+La tabla de enlaces y la función steam-library están desplegadas en GGP-BD. Para activar el flujo real falta guardar la clave de Steam Web API como secreto `STEAM_WEB_API_KEY` de la función en Supabase y probar la autorización con una cuenta real. Los detalles de juegos deben ser visibles para la API de Steam.
+
+Apple Music personal requiere MusicKit en la web, una credencial de Apple Developer y autorización de cada usuario. Whakoom no documenta una API pública de vinculación. Se priorizan las conexiones directas para los siguientes servicios.
+
+El selector de Apariencia incorpora las 50 paletas de [Web 3D](https://github.com/guillermogarcia137/3D), agrupadas, y el modo Sistema. Space Grotesk es la tipografía general. Las nuevas instalaciones empiezan en Tokyo Night y el navegador recuerda el tema elegido.

@@ -1,5 +1,4 @@
-@import '@fontsource-variable/dm-sans/wght.css';
-:root{color-scheme:dark;font:15px 'DM Sans Variable',-apple-system,BlinkMacSystemFont,Arial,sans-serif;--bg:#101116;--surface:#181923;--raised:#21222e;--text:#f5f4fb;--muted:#a9a9bb;--edge:#30303e;--accent:#b9a2ff;--action:#8363de;--on-action:#fff;--danger:#ffb6bc}
+:root{color-scheme:dark;font:15px 'Space Grotesk',-apple-system,BlinkMacSystemFont,Arial,sans-serif;--bg:#101116;--surface:#181923;--raised:#21222e;--text:#f5f4fb;--muted:#a9a9bb;--edge:#30303e;--accent:#b9a2ff;--action:#8363de;--on-action:#fff;--danger:#ffb6bc}
 :root[data-theme=navy]{--bg:#101827;--surface:#172338;--raised:#202e45;--text:#edf3ff;--muted:#a6b5cf;--edge:#34425c;--accent:#a9bfff;--action:#4164bd}
 :root[data-theme=graphite]{--bg:#121214;--surface:#1b1b1e;--raised:#27272c;--text:#f2f2f4;--muted:#adadb5;--edge:#35353d;--accent:#d2d2db;--action:#666671}
 :root[data-theme=light]{color-scheme:light;--bg:#f4f4f7;--surface:#fff;--raised:#e8e8ef;--text:#20202b;--muted:#5e5e70;--edge:#d8d8e1;--accent:#5940ae;--action:#6445bd;--danger:#a92d43}

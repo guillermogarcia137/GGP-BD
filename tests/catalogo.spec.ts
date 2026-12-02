@@ -21,3 +21,22 @@ test('Importar un episodio y conservarlo al recargar',async({page})=>{
  await page.reload()
  await expect(page.getByRole('button',{name:/Serie de prueba/})).toBeVisible()
 })
+
+test('Steam pide una cuenta de GGP BD antes de vincular',async({page})=>{
+ await page.goto('./#/conexiones')
+ await page.getByRole('button',{name:'Steam',exact:true}).click()
+ await expect(page.getByRole('heading',{name:'Tu biblioteca de Steam'})).toBeVisible()
+ await expect(page.getByText('Accede con una cuenta aprobada de GGP BD para vincular Steam.')).toBeVisible()
+})
+
+test('Los temas de Web 3D aplican colores y se recuerdan',async({page})=>{
+ await page.goto('./')
+ await page.getByRole('button',{name:'Elegir tema'}).click()
+ const theme=page.getByLabel('Tema',{exact:true})
+ await expect(theme).toHaveValue('pv-oma-tokyo-night')
+ await theme.selectOption('pv-apple-light')
+ await expect(page.locator('html')).toHaveAttribute('data-color-mode','light')
+ await expect(page.locator('html')).toHaveCSS('background-color','rgb(245, 245, 247)')
+ await page.reload()
+ await expect(page.locator('html')).toHaveAttribute('data-theme','pv-apple-light')
+})
