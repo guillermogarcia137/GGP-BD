@@ -48,7 +48,41 @@ export default function App({user}:{user:User|null}){
   useEffect(()=>{setMenu(false);setThemeOpen(false);window.scrollTo(0,0)},[page])
   useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){setMenu(false);setThemeOpen(false)}if(e.key==='/'&&!dialog&&!['INPUT','TEXTAREA','SELECT'].includes((e.target as HTMLElement)?.tagName)){e.preventDefault();search.current?.focus()}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[dialog])
   useEffect(()=>{if(status==='pending')setDialog(null)},[status])
-  useEffect(()=>{const media=window.matchMedia('(prefers-color-scheme: dark)');const apply=()=>{const resolved=theme==='system'?(media.matches?'graphite':'light'):theme;applyPalette(document.documentElement,resolved);const themeColor=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');if(themeColor)themeColor.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()};apply();media.addEventListener('change',apply);storePreference('ggp-bd-theme',theme);return()=>media.removeEventListener('change',apply)},[theme])
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const root = document.documentElement
+    const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+    const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    const emblem = new Image()
+
+    const updateFavicon = () => {
+      if (!favicon || !emblem.naturalWidth) return
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 64
+      const context = canvas.getContext('2d')
+      if (!context) return
+      context.drawImage(emblem, 0, 0, 64, 64)
+      context.globalCompositeOperation = 'source-in'
+      context.fillStyle = getComputedStyle(root).getPropertyValue('--accent').trim()
+      context.fillRect(0, 0, 64, 64)
+      favicon.href = canvas.toDataURL('image/png')
+    }
+    const apply = () => {
+      const resolved = theme === 'system' ? (media.matches ? 'graphite' : 'light') : theme
+      applyPalette(root, resolved)
+      if (themeColor) themeColor.content = getComputedStyle(root).getPropertyValue('--bg').trim()
+      updateFavicon()
+    }
+    emblem.onload = updateFavicon
+    emblem.src = './icons8-rebel-480.png'
+    apply()
+    media.addEventListener('change', apply)
+    storePreference('ggp-bd-theme', theme)
+    return () => {
+      emblem.onload = null
+      media.removeEventListener('change', apply)
+    }
+  }, [theme])
   useEffect(()=>{storePreference('ggp-bd-view',list?'list':'grid');storePreference('ggp-bd-density',density);storePreference('ggp-bd-cover-fit',coverFit)},[list,density,coverFit])
   const add=()=>{if(approved)setDialog({type:'record'});else publicAccess()}
   const inCourse=entries.filter(c=>c.entry?.estado==='en_curso')
@@ -56,7 +90,7 @@ export default function App({user}:{user:User|null}){
     <header className="masthead">
       <div className="mast-inner">
         {/* Icono de Icons8 copiado de https://guillermogarcia137.github.io/img/icons8-rebel-480.png */}
-        <a className="brand" href={href('inicio')}><img src="./icons8-rebel-480.png" alt=""/><span>GGP <em>BD</em></span></a>
+        <a className="brand" href={href('inicio')}><span className="brand-icon" aria-hidden="true"/><span>GGP <em>BD</em></span></a>
         <nav className={menu?'main-nav expanded':'main-nav'} aria-label="Navegación principal">{(Object.keys(sections) as Section[]).map(k=>{const Icon=navIcons[k];return <a key={k} href={href(k)} onClick={()=>setMenu(false)} aria-current={page===k?'page':undefined} className={'navitem '+(page===k?'selected':'')}><Icon size={16}/><span>{sections[k]}</span></a>})}</nav>
         <div className="mast-actions">
           <div className="theme-control"><button className="iconbtn theme-trigger" aria-label="Elegir tema" aria-expanded={themeOpen} onClick={()=>setThemeOpen(v=>!v)}><Settings2 size={19}/></button>{themeOpen&&<div className="theme-menu"><div className="appearance-head"><strong>Apariencia</strong><button className="iconbtn" aria-label="Cerrar apariencia" onClick={()=>setThemeOpen(false)}><X size={17}/></button></div><div className="appearance-settings"><label>Tema<select value={theme} onChange={e=>setTheme(e.target.value)}>
